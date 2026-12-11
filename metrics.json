@@ -1,0 +1,25 @@
+{
+  "model": "logistic_regression_balanced",
+  "validation": {
+    "n": 64,
+    "churn_count": 9,
+    "threshold": 0.5,
+    "roc_auc": 0.7757575757575758,
+    "pr_auc": 0.4891951854284155,
+    "brier": 0.20538718098471664,
+    "precision": 0.3181818181818182,
+    "recall": 0.7777777777777778,
+    "f1": 0.45161290322580644
+  },
+  "test": {
+    "n": 64,
+    "churn_count": 8,
+    "threshold": 0.5,
+    "roc_auc": 0.7433035714285714,
+    "pr_auc": 0.43552391215106734,
+    "brier": 0.20997811403819433,
+    "precision": 0.24,
+    "recall": 0.75,
+    "f1": 0.36363636363636365
+  }
+}
