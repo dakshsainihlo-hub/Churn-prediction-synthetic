@@ -19,6 +19,7 @@ At threshold 0.50 (chosen on the validation set): precision 0.24, recall 0.75, F
 - Compared logistic regression, random forest and gradient boosting in scikit-learn pipelines (imputation, one-hot encoding, scaling) with 3-fold stratified CV on train only.
 - Chose the threshold on validation and evaluated the test set once.
 - Explained predictions with coefficients and permutation importance.
+- Explained predictions with coefficients, permutation importance and SHAP.
 
 ## Key findings
 - Monthly contracts, more failed payments and shorter tenure go with higher predicted churn.
