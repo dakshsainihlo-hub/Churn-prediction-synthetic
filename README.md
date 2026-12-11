@@ -1,21 +1,39 @@
-# Predictive Telecom Customer Churn
+# Predictive Customer Churn Model for a Telecom Company
 
-## Compact scope
-320 synthetic telecom snapshots with service/contract/charge features and complete 30-day churn labels (1 = subscription ended in days 1-30 after 2025-01-01). No real Kaggle customer records are bundled.
+Predicts which telecom customers are likely to cancel within 30 days, using a synthetic dataset of 320 customers.
 
-## Tasks
-1. Audit blanks in total_charges_usd for zero-tenure customers. Build charges-per-tenure with an explicit zero-tenure rule; compute service count. Do not treat missing total charges as an observed zero without explanation.
-2. Compare the supplied contract-group probability baseline with logistic regression, Random Forest and boosted trees. Fit imputation, one-hot encoding and scaling inside a training pipeline.
-3. Use stratified cross-validation inside training only, reducing fold count if class counts require it. Set thresholds on validation, report test ROC-AUC, PR-AUC, precision, recall, F1 and Brier score. Include constant-base-rate baseline.
-4. Explain predictions using model coefficients/permutation importance or optional SHAP. Associations do not establish causes of churn or the benefit of contract offers.
+## Results (test set, used once)
 
-## Splits and submission
-192 training, 64 validation, 64 test accounts, no repeated people. Exclude customer_id, snapshot_date, split and churn_30d from X. Labels are for self-evaluation and test is used once. Report segment counts and avoid broad claims from small groups. No real demographic attributes, retention outcomes, live CRM integration or production certification are included.
-## Dataset substitution
-This pack uses original synthetic teaching data instead of the named external dataset in the project brief. It supports a compact learning exercise, not the original dataset's scale or empirical claims. Optional model packages may require internet to install. No model weights or real user records are bundled.
+| Model | ROC-AUC | PR-AUC | Brier |
+|---|---|---|---|
+| Constant baseline | 0.500 | 0.125 | 0.114 |
+| Contract-group baseline | 0.791 | 0.307 | 0.095 |
+| Logistic Regression | 0.743 | 0.436 | 0.210 |
 
+At threshold 0.50 (chosen on the validation set): precision 0.24, recall 0.75, F1 0.364.
 
-## Setup and submission
-Extract the ZIP. Python 3.10+ is sufficient for `python baseline.py`, which produces predictions and evaluation metrics locally. Starter code is intentionally a baseline: complete the modeling and analysis tasks yourself. Optional packages: `python -m pip install -r requirements.txt`. Submit runnable code/notebook, prediction CSV, validation/test metrics and a short error analysis. No cloud account, paid API or instructor files are needed.
+## Approach
+- Used the provided train / validation / test split (192 / 64 / 64).
+- Audited the 8 blank `total_charges_usd` values: all belong to zero-tenure customers (no bill yet), handled with an explicit rule and an `is_zero_tenure` flag.
+- Built features: `charges_per_tenure`, `service_count`, `is_zero_tenure`.
+- Compared logistic regression, random forest and gradient boosting in scikit-learn pipelines (imputation, one-hot encoding, scaling) with 3-fold stratified CV on train only.
+- Chose the threshold on validation and evaluated the test set once.
+- Explained predictions with coefficients and permutation importance.
 
-All records are synthetic educational examples. The compact data supports baseline exercises, not production validation, claimed ROI or large-model training. Original data/code/text are released under CC0 1.0; dependencies retain their own licenses.
+## Key findings
+- Monthly contracts, more failed payments and shorter tenure go with higher predicted churn.
+- Logistic regression ranks churners best (PR-AUC), but the simple contract baseline has higher ROC-AUC and better Brier score, so the model is not clearly better than a contract-based rule.
+- Probabilities are inflated by `class_weight="balanced"`, so use them for ranking, not as exact risks.
+
+## Limitations
+- Validation and test sets have only 9 and 8 churners, so all comparisons are noisy.
+- Results are associations in synthetic data, not causes of churn.
+
+## Files
+- `churn-prediction-synthetic.ipynb`: full analysis
+- `customers.csv`: input data
+- `predictions.csv`: predicted churn probability per customer
+- `metrics.json`: validation and test metrics
+
+## How to run
+Open the notebook in Google Colab, upload `customers.csv`, then choose Runtime → Run all.
